@@ -1,6 +1,6 @@
 # Hotel Rate Comparator (Temporal Workflows + TypeScript)
 
-A full-stack application that searches two external hotel supplier APIs in parallel using **Temporal Workflows**, handles delays, retries, timeouts, and cancellations reliably, and returns the cheapest hotel rate to a **React (TypeScript)** frontend.
+A full stack application that searches two external hotel supplier APIs in parallel using **Temporal Workflows**, handles delays, retries, timeouts, and cancellations reliably, and returns the cheapest hotel rate to a **React (TypeScript)** frontend.
 
 ---
 
@@ -24,7 +24,7 @@ Temporal Worker
 
 ### Key Features
 - **Parallel Supplier Execution**: Queries Supplier A and Supplier B concurrently inside `compareHotelRatesWorkflow`.
-- **5-Second Per-Supplier Timeout**: Each supplier runs inside its own Temporal `CancellationScope` paired with a 5-second workflow timer. If one supplier exceeds 5 seconds, only that slow activity is cancelled while the workflow proceeds with the faster supplier's result.
+- **5-Second Per Supplier Timeout**: Each supplier runs inside its own Temporal `CancellationScope` paired with a 5 second workflow timer. If one supplier exceeds 5 seconds, only that slow activity is cancelled while the workflow proceeds with the faster supplier's result.
 - **Retry Policy for Flaky Suppliers**: Activities retry up to 3 total attempts (`maximumAttempts: 3`) with exponential backoff, allowing up to 2 transient failures before succeeding.
 - **Deterministic Tie-Breaking**: When both suppliers return the same lowest price, **Supplier A** is deterministically selected (followed by `hotelId` lexicographical order).
 - **Graceful Mid-Request Cancellation**: Clicking **Cancel** in the UI aborts the browser HTTP request via `AbortController`. Express detects `req.on('close')` and calls `handle.cancel()` on the active Temporal workflow, propagating cancellation to in-flight activities via `Context.current().cancellationSignal`.
@@ -126,8 +126,8 @@ curl -X POST http://localhost:3001/api/search-hotels \
 
 ## Assumptions & Known Limitations
 
-- **Cheapest Rate Definition**: Both suppliers return a list of hotel offers (`hotelId`, `name`, `price`). The comparator selects the single lowest-priced offer across all available offers rather than merging by `hotelId` into a multi-hotel list.
-- **Deterministic Tie-Breaking**: Equal lowest prices resolve in favor of `Supplier A` over `Supplier B`, then ascending `hotelId`.
-- **5-Second Timeout Scope**: The 5-second workflow timer applies per supplier including any retry attempts for that supplier. If a supplier fails twice and its backoff + 3rd attempt stays within 5 seconds, it succeeds; if it exceeds 5 seconds, it is cancelled.
-- **In-Memory Flaky State**: The mock supplier `flaky` mode tracks attempt counts in memory per Express process; restarting the Express server resets failure counters.
-- **Node.js Version**: Activities use Node's built-in `fetch` API (Node 18+).
+- **Cheapest Rate Definition**: Both suppliers return a list of hotel offers (`hotelId`, `name`, `price`). The comparator selects the single lowest priced offer across all available offers rather than merging by `hotelId` into a multi hotel list.
+- **Deterministic Tie Breaking**: Equal lowest prices resolve in favor of `Supplier A` over `Supplier B`, then ascending `hotelId`.
+- **5 Second Timeout Scope**: The 5 second workflow timer applies per supplier including any retry attempts for that supplier. If a supplier fails twice and its backoff + 3rd attempt stays within 5 seconds, it succeeds; if it exceeds 5 seconds, it is cancelled.
+- **In Memory Flaky State**: The mock supplier `flaky` mode tracks attempt counts in memory per Express process; restarting the Express server resets failure counters.
+- **Node.js Version**: Activities use Node's built in `fetch` API (Node 18+).
