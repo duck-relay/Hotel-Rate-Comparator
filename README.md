@@ -27,7 +27,7 @@ Temporal Worker
 - **5 Second Per Supplier Timeout**: Each supplier runs inside its own Temporal `CancellationScope` paired with a 5 second workflow timer. If one supplier exceeds 5 seconds, only that slow activity is cancelled while the workflow proceeds with the faster supplier's result.
 - **Retry Policy for Flaky Suppliers**: Activities retry up to 3 total attempts (`maximumAttempts: 3`) with exponential backoff, allowing up to 2 transient failures before succeeding.
 - **Deterministic Tie Breaking**: When both suppliers return the same lowest price, **Supplier A** is deterministically selected (followed by `hotelId` lexicographical order).
-- **Graceful Mid Request Cancellation**: Clicking **Cancel** in the UI aborts the browser HTTP request via `AbortController`. Express detects `req.on('close')` and calls `handle.cancel()` on the active Temporal workflow, propagating cancellation to in-flight activities via `Context.current().cancellationSignal`.
+- **Graceful Mid Request Cancellation**: Clicking **Cancel** in the UI aborts the browser HTTP request via `AbortController`. Express detects `req.on('close')` and calls `handle.cancel()` on the active Temporal workflow, propagating cancellation to in flight activities via `Context.current().cancellationSignal`.
 
 ---
 
