@@ -9,7 +9,7 @@ export function selectBestHotelRate(outcomes: SupplierFetchOutcome[]): HotelSear
   const successful = outcomes.filter((o) => o.status === 'ok');
   const warnings = outcomes
     .filter((o) => o.status !== 'ok')
-    .map((o) => (o.status !== 'ok' ? o.error : ''));
+    .map((o) => o.error);
 
   if (successful.length === 0) {
     throw new Error(`All suppliers failed: ${warnings.join('; ')}`);
